@@ -1,0 +1,1008 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Proactix — All‑in‑One HC · Opex · T&E</title>
+<link rel="preconnect" href="https://cdn.jsdelivr.net">
+<!-- libs will be loaded with fallbacks by lazy loader -->
+<style>
+  :root{
+    --bg:#0b1020; --panel:#111735; --muted:#aab4e6; --card:#0f1530; --accent:#22d3ee; --accent2:#a78bfa;
+    --ok:#22c55e; --warn:#f59e0b; --bad:#ef4444; --white:#e7eaf6;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;font-family:Inter,'Microsoft YaHei','PingFang SC','Noto Sans CJK SC',system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif;background:linear-gradient(180deg,#0b1020,#0b1020 60%,#0c1430);color:var(--white)}
+  header{display:flex;align-items:center;justify-content:space-between;padding:16px 18px;border-bottom:1px solid rgba(255,255,255,.08);position:sticky;top:0;background:rgba(11,16,32,.85);backdrop-filter: blur(6px);z-index:50}
+  .brand{display:flex;gap:12px;align-items:center}
+  .dot{width:12px;height:12px;border-radius:50%;background:conic-gradient(from 180deg,var(--accent),var(--accent2));box-shadow:0 0 16px rgba(125,211,252,.5)}
+  .brand h1{font-size:18px;margin:0;letter-spacing:.2px;font-weight:800}
+  .sub{font-size:13px;color:var(--muted);margin-top:2px;font-weight:600}
+  nav{display:flex;gap:8px;flex-wrap:wrap}
+  .tab{padding:10px 14px;border-radius:999px;background:#0c1430;border:1px solid rgba(255,255,255,.08);cursor:pointer;font-size:13px;color:#cfd6f4}
+  .tab.active{background:linear-gradient(90deg,rgba(125,211,252,.15),rgba(167,139,250,.15));border-color:rgba(125,211,252,.5)}
+  main{padding:16px;max-width:1400px;margin:0 auto}
+  .grid{display:grid;gap:14px}
+  .grid.cols-2{grid-template-columns: repeat(2, 1fr)}
+  .grid.cols-3{grid-template-columns: repeat(3, 1fr)}
+  .grid.cols-4{grid-template-columns: repeat(4, 1fr)}
+  .card{background:linear-gradient(180deg,rgba(15,21,48,.8),rgba(12,20,48,.7));border:1px solid rgba(255,255,255,.08);border-radius:16px;padding:14px;box-shadow:0 4px 24px rgba(0,0,0,.25)}
+  .section-title{font-size:16px;font-weight:800;margin:0 0 10px 0}
+  .kpi{display:flex;flex-direction:column;gap:4px}
+  .kpi .label{font-size:12px;color:var(--muted)}
+  .kpi .value{font-size:22px;font-weight:800;letter-spacing:.2px}
+  .kpi .delta{font-size:12px;font-weight:600}
+  .status{padding:4px 8px;border-radius:999px;font-weight:700;font-size:11px}
+  .status.ok{background:rgba(34,197,94,.15);color:#34d399;border:1px solid rgba(34,197,94,.4)}
+  .status.warn{background:rgba(245,158,11,.15);color:#fbbf24;border:1px solid rgba(245,158,11,.4)}
+  .status.bad{background:rgba(239,68,68,.15);color:#f87171;border:1px solid rgba(239,68,68,.4)}
+  .muted{color:var(--muted)}
+  .controls{display:flex;gap:10px;flex-wrap:wrap;margin:6px 0 8px 0}
+  .control{display:flex;flex-direction:column;gap:6px;min-width:200px}
+  .control input[type="range"]{width:100%}
+  .control input[type="number"], .control select, .control input[type="text"]{background:#0c1430;color:var(--white);border:1px solid rgba(255,255,255,.1);border-radius:10px;padding:8px 10px}
+  table{width:100%;border-collapse:collapse;font-size:12px}
+  th,td{padding:9px;border-bottom:1px dashed rgba(255,255,255,.08);text-align:left}
+  th{color:#b9c3f7;font-weight:800;background:rgba(255,255,255,.02)}
+  tbody tr:hover{background:rgba(255,255,255,.03)}
+  .pill{display:inline-flex;align-items:center;gap:6px;background:#0c1430;border:1px solid rgba(255,255,255,.08);padding:6px 10px;border-radius:999px;font-size:12px}
+  .btn{background:linear-gradient(90deg,#60a5fa,#a78bfa);color:white;padding:10px 14px;border-radius:12px;border:none;font-weight:700;cursor:pointer}
+  .btn.secondary{background:#0c1430;border:1px solid rgba(255,255,255,.15);font-weight:600}
+  .hide{display:none}
+  .footer{margin:20px auto 40px;text-align:center;color:var(--muted);font-size:12px}
+  .hint{font-size:12px;color:#9fb0ff}
+  .row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+  textarea{width:100%;height:220px;background:#0c1430;color:#e7eaf6;border:1px solid rgba(255,255,255,.15);border-radius:12px;padding:12px}
+  #chartHCTrend{max-height:150px !important;}
+  #chartHCPie{max-height:160px !important;}
+  #chartRunrate{max-height:170px !important;}
+  .modal{position:fixed;inset:0;background:rgba(0,0,0,.5);display:none;align-items:center;justify-content:center;z-index:100}
+  .modal .box{background:#0f1530;border:1px solid rgba(255,255,255,.12);border-radius:14px;max-width:760px;width:92%;padding:16px}
+  .modal .box h3{margin:0 0 10px 0}
+  .close-x{cursor:pointer;font-weight:800;font-size:18px;float:right;color:#cbd5ff}
+
+  /* --- PPT Black Background Friendly Tweaks --- */
+  .qa-block label{color:#e7eaf6;font-weight:800}
+  #qaAnswer{
+    height:260px;
+    background:#000;
+    color:#fff;
+    border:1px solid rgba(255,255,255,.28);
+    border-radius:14px;
+    padding:14px;
+    font-size:14px;
+    line-height:1.6;
+    font-family:Inter,'Microsoft YaHei','PingFang SC','Noto Sans CJK SC',system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif;
+    box-shadow:inset 0 0 0 9999px rgba(0,0,0,.0);
+  }
+  /* Hide the extra controls; keep only Question + Team + Ask */
+  .controls .control:has(#avgTrip),
+  .controls .control:has(#summitReserve){
+    display:none !important;
+  }
+  /* Make labels and pills pop more on black PPT */
+  .pill{border-color:rgba(255,255,255,.22);background:#0b1028}
+  .btn{box-shadow:0 4px 16px rgba(0,0,0,.35)}
+
+</style>
+</head>
+<body>
+<header>
+  <div class="brand">
+    <div class="dot"></div>
+    <div>
+      <h1>Proactix — HC & Opex Intelligence Hub</h1>
+      <div class="sub">This Year = Target/Guidance · Next Year = Forecast | In‑scope data only</div>
+    </div>
+  </div>
+  <nav id="tabs">
+    <button class="btn secondary" id="btnExport" title="Export current tab as PNG">Export PNG</button>
+    <button class="tab active" data-tab="tab1">Dashboard</button>
+    <button class="tab" data-tab="tab2">Analyze & Plan</button>
+  </nav>
+</header>
+
+<main>
+  <div id="cdnWarning" class="card" style="display:none;border-color:#dc2626;background:rgba(220,38,38,.1)">
+    <div class="section-title" style="color:#fecaca">Heads up: charts not loading</div>
+    <div class="muted">It looks like external CDNs are blocked. Please connect to the internet or allow <code>jsdelivr / unpkg / cdnjs</code>. You can still view tables, but charts need the library.</div>
+  </div>
+  <!-- TAB 1: DASHBOARD -->
+  <section id="tab1" class="tab-panel">
+    <!-- OVERVIEW -->
+    <div class="section-title">Overview</div>
+    <div class="grid cols-4">
+      <!-- Row 1 -->
+      <div class="card kpi"><div class="label">HC — Approved Plan</div><div class="value" id="hcPlan">460</div><div class="delta muted">FY Plan</div></div>
+      <div class="card kpi"><div class="label">HC — Current Employees</div><div class="value" id="hcCurrent">460</div><div class="delta" id="hcYoY">YoY —</div></div>
+      <div class="card kpi"><div class="label">HC — Pending Starts / Departures</div><div class="value" id="hcPending">12 / 5</div><div class="delta muted">Movement pipeline</div></div>
+      <div class="card kpi"><div class="label">HC — Open Reqs</div><div class="value" id="hcOpenReqs">18</div><div class="delta muted">Open positions</div></div>
+      <!-- Row 2 -->
+      <div class="card kpi">
+        <div class="label">HC — Gap to Plan</div>
+        <div class="value" id="hcGap">+0</div>
+        <div class="delta"><span id="hcGapStatus" class="status ok">OK</span></div>
+      </div>
+      <div class="card kpi"><div class="label">Opex — YTD</div><div class="value" id="opexYTD">$ 19,898,618</div><div class="delta" id="opexYoY">YoY —</div></div>
+      <div class="card kpi"><div class="label">T&amp;E — YTD</div><div class="value" id="teYTD">$ 278,000</div><div class="delta" id="teYoY">YoY —</div></div>
+      <div class="card kpi"><div class="label">Run Rate</div><div class="value" id="runRateOV">67% / 58%</div><div class="delta muted">Opex / T&amp;E</div></div>
+    </div>
+
+    <div class="grid cols-2" style="margin-top:12px">
+      <div class="card">
+        <div class="row" style="justify-content:space-between">
+          <div class="section-title">HC &amp; Opex — YTD + Forecast (Next FY dashed)</div>
+          <div class="row">
+            <span class="pill"><input type="checkbox" id="showForecast" checked> Show Forecast (dashed)</span>
+            <span class="pill">Frequency:
+              <select id="freqSel"><option value="M">Monthly</option><option value="W">Weekly</option></select>
+            </span>
+          </div>
+        </div>
+        <canvas id="chartYTD"></canvas><div class="hint" id="phYTD" style="display:none">Chart unavailable (library blocked).</div>
+        <div class="hint">Solid = Actual; dashed = Forecast to next year end (smoothed). Dual‑axis scaling for HC vs Opex.</div>
+      </div>
+      <div class="card">
+        <div class="section-title">HC &amp; Opex — YTD vs Goal (Dual axis)</div>
+        <canvas id="chartRunrate"></canvas><div class="hint" id="phRun" style="display:none">Chart unavailable (library blocked).</div>
+        <div class="row" style="margin-top:8px">
+          <span class="pill">HC: <strong id="hcVR">—</strong></span>
+          <span class="pill">Opex: <strong id="opexVR">—</strong></span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Filters block for HC & Opex -->
+    <div class="card qa-block" style="margin-top:12px">
+      <div class="section-title">Filters — HC & Opex</div>
+      <div class="controls">
+        <div class="control"><label>Team</label><select id="teamSel"></select></div>
+        <div class="control"><label>Sub-team</label><select id="subteamSel"></select></div>
+        <div class="control"><label>View</label><select id="viewSel"><option value="M">Monthly</option><option value="W">Weekly</option></select></div>
+      </div>
+    </div>
+
+    <!-- Key HC metrics -->
+    <div class="grid cols-2" style="margin-top:12px">
+      <div class="card">
+        <div class="section-title">Key HC — by Sub-team (Plan vs Actual)</div>
+        <table id="hcTable">
+          <thead><tr><th>Team</th><th>Sub-team</th><th>HC Plan</th><th>HC Actual</th><th>Δ (A-P)</th><th>Status</th></tr></thead>
+          <tbody></tbody>
+        </table>
+      </div>
+      <div class="card">
+        <div class="section-title">HC Trend by Sub‑team (Actual to Aug; dashed Target after)</div>
+        <canvas id="chartHCTrend"></canvas><div class="hint" id="phHCTrend" style="display:none">Chart unavailable (library blocked).</div>
+        <div style="height:6px"></div>
+        <canvas id="chartHCPie"></canvas><div class="hint" id="phHCPie" style="display:none">Chart unavailable (library blocked).</div>
+      </div>
+    </div>
+
+    <!-- Key Opex metrics -->
+    <div class="grid cols-2" style="margin-top:12px">
+      <div class="card">
+        <div class="section-title">Key Opex — by Sub-team (Plan vs Actual)</div>
+        <table id="opTable">
+          <thead><tr><th>Team</th><th>Sub-team</th><th>Opex Plan</th><th>Opex Actual</th><th>Δ (A-P)</th><th>Status</th></tr></thead>
+          <tbody></tbody>
+        </table>
+      </div>
+      <div class="card">
+        <div class="section-title">CTC to Total Opex vs Target — by Category</div>
+        <canvas id="chartOpexCat"></canvas><div class="hint" id="phCTC" style="display:none">Chart unavailable (library blocked).</div>
+      </div>
+    </div>
+
+    <!-- T&E Block -->
+    <div class="card" style="margin-top:12px">
+      <div class="section-title">Filters — T&amp;E</div>
+      <div class="controls">
+        <div class="control"><label>Team</label><select id="teTeamSel"></select></div>
+        <div class="control"><label>Sub-team</label><select id="teSubteamSel"></select></div>
+        <div class="control"><label>Expense Type</label>
+          <select id="teExpSel">
+            <option value="ALL">ALL</option>
+            <option>High Value</option><option>Team Activity</option><option>Late Submission</option>
+            <option>Air</option><option>Local Transportation</option><option>Meal</option>
+          </select>
+        </div>
+      </div>
+    </div>
+
+    <div class="grid cols-1" style="margin-top:12px">
+      <div class="card">
+        <div class="section-title">T&amp;E Focus — Filterable Table (auto‑email)</div>
+        <table id="teTable">
+          <thead>
+            <tr><th>Team</th><th>Sub-team</th><th>Type</th><th>YTD ($)</th><th>YoY %</th><th>Target ($)</th><th>Budget Left ($)</th><th>Status</th><th>Action</th></tr>
+          </thead>
+          <tbody></tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <!-- TAB 2: ANALYZE & PLAN -->
+  <section id="tab2" class="tab-panel hide">
+    <!-- AI Forecast Cards -->
+    <div class="card" style="background:radial-gradient(1200px 400px at 0% -20%, rgba(96,165,250,.25), transparent), radial-gradient(1200px 400px at 100% 120%, rgba(167,139,250,.25), transparent);">
+      <div class="section-title">🤖 AI‑Powered Business Forecasts</div>
+      <div class="grid cols-4">
+        <div class="card kpi"><div class="label">Q4 Spending Forecast</div><div class="value" id="aiQ4">$ —</div><div class="delta" id="aiQ4Delta">—</div></div>
+        <div class="card kpi"><div class="label">Budget Risk Prediction</div><div class="value" id="aiRiskTeams">— Teams</div><div class="delta muted">Action Required</div></div>
+        <div class="card kpi"><div class="label">AI Cost Optimization</div><div class="value" id="aiSavings">$ —</div><div class="delta muted">Virtual | Route | Policy</div></div>
+        <div class="card kpi"><div class="label">Anomaly Detection</div><div class="value" id="aiAnom">— Alerts</div><div class="delta muted">Across HC / Opex / T&amp;E</div></div>
+      </div>
+      <div class="hint" style="margin-top:6px">Numbers simulated; replace with model outputs via API.</div>
+    </div>
+
+    <!-- Anomalies -->
+    <div class="card" style="margin-top:12px">
+      <div class="row" style="justify-content:space-between">
+        <div class="section-title">Anomalies</div>
+        <div class="row">
+          <span class="pill">Type:
+            <select id="anomType"><option value="OPEX">Opex</option><option value="HC">HC</option><option value="TE">T&amp;E</option></select>
+          </span>
+          <span class="pill">Granularity:
+            <select id="anomFreq"><option value="M">Month</option><option value="W">Week</option></select>
+          </span>
+          <span class="pill">Team:
+            <select id="anomTeam"><option value="ALL">ALL</option></select>
+          </span>
+        </div>
+      </div>
+      <table id="anomTable">
+        <thead><tr><th>Period</th><th>Metric</th><th>Value</th><th>Baseline</th><th>Δ</th><th>Status</th></tr></thead>
+        <tbody></tbody>
+      </table>
+      <div class="hint">Rule: mark anomaly if &gt; mean + 1.2σ; Δ vs mean.</div>
+    </div>
+
+    <!-- Scenario Planner -->
+    <div class="grid cols-2" style="margin-top:12px">
+      <div class="card">
+        <div class="section-title">Scenario Planner</div>
+        <div class="controls">
+          <div class="control"><label>Monthly Hires (absolute)</label><input type="number" id="hirePerMonth" value="0" step="1"></div>
+          <div class="control"><label>Attrition (% per month)</label><input type="range" id="attrition" min="0" max="5" value="1"><div class="muted"><span id="attrVal">1</span>%</div></div>
+          <div class="control"><label>CPH YoY Δ (%)</label><input type="range" id="cphDelta" min="-20" max="20" value="0"><div class="muted"><span id="cphVal">0</span>%</div></div>
+        </div>
+        <div class="row">
+          <button class="btn" id="runScenario">Run</button>
+          <button class="btn secondary" id="resetScenario">Reset</button>
+        </div>
+        <div class="grid cols-3" style="margin-top:10px">
+          <div class="card kpi"><div class="label">Allowed hires to FY end (est.)</div><div class="value" id="kpiAllowed">—</div><div class="delta hint">Budget‑based estimate</div></div>
+          <div class="card kpi"><div class="label">Run Rate — Opex</div><div class="value" id="kpiRunRateOpex">—</div><div class="delta muted">Opex YTD / FY Goal</div></div>
+          <div class="card kpi"><div class="label">Run Rate — T&amp;E</div><div class="value" id="kpiRunRateTE">—</div><div class="delta muted">T&amp;E YTD / FY Goal</div></div>
+        </div>
+      </div>
+      <div class="card">
+        <div class="section-title">Forecast Curves</div>
+        <canvas id="chartSCHC"></canvas><div class="hint" id="phSCHC" style="display:none">Chart unavailable (library blocked).</div>
+        <div style="height:10px"></div>
+        <canvas id="chartSCOpex"></canvas><div class="hint" id="phSCOpex" style="display:none">Chart unavailable (library blocked).</div>
+      </div>
+    </div>
+
+    <!-- Ask Proactix (Travel planning demo) -->
+    <div class="card" style="margin-top:12px">
+      <div class="section-title" style="color:#f0f3ff">Ask Proactix — AI Q&A (Demo)</div>
+      <div class="controls">
+        <div class="control" style="min-width:380px"><label>Question</label><input type="text" id="qaInput" value="How many trips can our team make before year end? How much should we reserve for the Summit?"></div>
+        <div class="control"><label>Team</label><select id="qaTeamSel"></select></div>
+        <div class="control"><label>Avg cost per trip ($)</label><input type="number" id="avgTrip" value="1650"></div>
+        <div class="control"><label>Dec Summit reserve ($)</label><input type="number" id="summitReserve" value="120000"></div>
+        <div class="row"><button class="btn" id="qaAsk">Ask</button><button class="btn secondary" id="qaCopy">Copy</button></div>
+      </div>
+      <textarea id="qaAnswer" placeholder="Output appears here..."></textarea>
+      <div class="hint">Logic: reserve Summit first; weight Sep–Nov as peak (60% of remaining); convert budget→trip count using avg cost. Team budget uses T&amp;E table aggregation.</div>
+    </div>
+  </section>
+
+  <div class="footer">Proactix • Interactive demo — replace mock data via JS or wire to APIs. © 2025</div>
+</main>
+
+<!-- Email preview modal -->
+<div id="emailModal" class="modal">
+  <div class="box">
+    <span class="close-x" id="emailClose">✕</span>
+    <h3>Email Preview</h3>
+    <div id="emailContent" class="muted" style="white-space:pre-wrap"></div>
+    <div class="row" style="margin-top:10px">
+      <button class="btn secondary" id="emailCopy">Copy to clipboard</button>
+    </div>
+  </div>
+</div>
+
+<script>
+// ===== Mock Data & Helpers =====
+const DEFAULT_AVG_TRIP = 1650; // historical avg cost per trip
+const DEFAULT_SUMMIT_RESERVE = 120000; // default reserve for Dec Summit
+const months = ["2025-01","2025-02","2025-03","2025-04","2025-05","2025-06","2025-07","2025-08","2025-09","2025-10","2025-11","2025-12"];
+const nextYearMonths = ["2026-01","2026-02","2026-03","2026-04","2026-05","2026-06","2026-07","2026-08","2026-09","2026-10","2026-11","2026-12"];
+const ytdIdx = 7; // Aug (0-based)
+const ytdMonths = ytdIdx + 1;
+
+const base = {
+  hcPlanFY: 460,
+  hcStart: 420,
+  pendingStarts: 12,
+  pendingDep: 5,
+  openReqs: 18,
+  cph: 5200,
+  otherOpexMonthly: [175000,178000,180000,182000,186000,189000,192000,195000,198000,200000,205000,208000],
+  teMonthly:        [ 27000, 29000, 31000, 33000, 36000, 38000, 41000, 43000, 45000, 47000, 49000, 51000],
+  monthlyHirePlan:  [   8,    9,     9,     8,      9,      8,      9,      8,      9,      8,      9,     8],
+  monthlyAttritionPct: 0.8,
+  opexSplitPct: { "Employee expense": 0.55, "SBC": 0.06, "T&E": 0.10, "Mkt expense": 0.08, "CPH": 0.11, "Other": 0.10 },
+  // Teams
+  teams: [
+    { team:"Arc A", sub:"A1", hcPlan:120, hcAct:118, opPlan:820000, opAct:790000, cph:5300 },
+    { team:"Arc A", sub:"A2", hcPlan:80,  hcAct:78,  opPlan:520000, opAct:505000, cph:5100 },
+    { team:"Arc B", sub:"B1", hcPlan:60,  hcAct:62,  opPlan:430000, opAct:440000, cph:5000 },
+    { team:"Arc C", sub:"C1", hcPlan:90,  hcAct:85,  opPlan:600000, opAct:585000, cph:5400 },
+    { team:"Central", sub:"Ops", hcPlan:70, hcAct:77, opPlan:480000, opAct:510000, cph:5150 },
+  ]
+};
+
+function fmt(n){ return Number(n).toLocaleString(); }
+function pctSigned(n){ return (n>=0?"+":"") + n.toFixed(1) + "%"; }
+function pctPlain(n){ return n.toFixed(0) + "%"; }
+function clamp(x,a,b){ return Math.max(a, Math.min(b,x)); }
+
+// Simulate HC, Opex, TE time series from base
+function simulateSeries(p){
+  let hc = p.hcStart;
+  const hcA=[], opA=[], teA=[];
+  for(let i=0;i<months.length;i++){
+    const hires = p.monthlyHirePlan[i]||0;
+    const attr = hc * (p.monthlyAttritionPct/100);
+    hc = Math.max(0, hc + hires - attr);
+    hcA.push(Math.round(hc));
+    const opex = hc * p.cph + (p.otherOpexMonthly[i]||0);
+    opA.push(Math.round(opex));
+    teA.push(p.teMonthly[i]||0);
+  }
+  return {hcA, opA, teA};
+}
+const series = simulateSeries(base);
+
+// Derived headline numbers
+const ytdOpex = series.opA.slice(0, ytdIdx+1).reduce((a,b)=>a+b,0);
+const ytdTE   = base.teMonthly.slice(0, ytdIdx+1).reduce((a,b)=>a+b,0);
+const fyGoal  = Math.round(ytdOpex / 0.67);     // assume 67% by Aug
+const fyTEgoal = Math.round(ytdTE / 0.58);      // assume 58% by Aug
+
+function mockYoY(curr){ const last = curr / (1 + (Math.random()*0.1 - 0.05)); return (curr/last - 1)*100; }
+function smooth(arr, win=3){
+  const out=[]; const k=Math.floor(win/2);
+  for(let i=0;i<arr.length;i++){
+    let s=0,c=0;
+    for(let j=-k;j<=k;j++){ const idx=i+j; if(idx>=0 && idx<arr.length){ s+=arr[idx]; c++; } }
+    out.push(Math.round(s/c));
+  }
+  return out;
+}
+
+// ===== Overview =====
+function fillOverview(){
+  document.getElementById("hcPlan").textContent = base.hcPlanFY;
+  const hcCurr = series.hcA[ytdIdx];
+  document.getElementById("hcCurrent").textContent = hcCurr;
+  document.getElementById("hcYoY").textContent = "YoY " + pctSigned(mockYoY(hcCurr));
+  document.getElementById("hcPending").textContent = base.pendingStarts + " / " + base.pendingDep;
+  document.getElementById("hcOpenReqs").textContent = base.openReqs;
+
+  const gap = base.hcPlanFY - hcCurr; // + = headroom
+  const gapTxt = (gap>=0?"+":"") + gap;
+  document.getElementById("hcGap").textContent = gapTxt;
+  const stEl = document.getElementById("hcGapStatus");
+  stEl.textContent = gap>=0 ? "OK" : "OVER";
+  stEl.className = "status " + (gap>=0 ? "ok" : "bad");
+
+  document.getElementById("opexYTD").textContent = "$ " + fmt(ytdOpex);
+  document.getElementById("opexYoY").textContent = "YoY " + pctSigned(mockYoY(ytdOpex));
+  document.getElementById("teYTD").textContent = "$ " + fmt(ytdTE);
+  document.getElementById("teYoY").textContent = "YoY " + pctSigned(mockYoY(ytdTE));
+
+  const rrOpex = (ytdOpex / fyGoal) * 100;
+  const rrTE = (ytdTE / fyTEgoal) * 100;
+  document.getElementById("runRateOV").textContent = pctPlain(rrOpex) + " / " + pctPlain(rrTE);
+}
+
+// ===== Charts =====
+let chartYTD, chartRun, chartHCTrend, chartHCPie, chartOpexCat, chartTELine, chartSCHC, chartSCOpex;
+
+function makeYTD(freq="M", showFc=true){
+  chartYTD?.destroy();
+  const labelsActual = months.slice(0, ytdIdx+1);
+  const labelsFc = months.slice(ytdIdx+1).concat(nextYearMonths);
+  const labels = (freq==="M") ? labelsActual.concat(labelsFc) : labelsActual.concat(labelsFc).flatMap(m=>[m+"-W1",m+"-W2",m+"-W3",m+"-W4"]);
+
+  function upsample(arr){ return arr.flatMap(v=>[v, v*1.005, v*0.997, v*1.006].map(x=>Math.round(x))); }
+  const hcA_raw = series.hcA.slice(0, ytdIdx+1);
+  const opA_raw = series.opA.slice(0, ytdIdx+1);
+  const hcA = smooth(freq==="M"?hcA_raw:upsample(hcA_raw));
+  const opA = smooth(freq==="M"?opA_raw:upsample(opA_raw));
+
+  const stepsRemain = (freq==="M" ? labelsFc.length : labelsFc.length*4);
+  let lastH = hcA.at(-1), lastO = opA.at(-1);
+  const fcHext=[], fcOext=[];
+  for(let i=0;i<stepsRemain;i++){
+    lastH = Math.round(lastH * 1.002);
+    lastO = Math.round(lastO * 1.005);
+    fcHext.push(lastH); fcOext.push(lastO);
+  }
+  const hcSeries = hcA.concat(fcHext);
+  const opSeries = opA.concat(fcOext);
+
+  chartYTD = new Chart(document.getElementById("chartYTD"), {
+    type:"line",
+    data:{ labels, datasets:[
+      {label:"HC (Actual)", data: hcA, borderWidth:2, tension:.25, yAxisID:"y"},
+      {label:"Opex (Actual)", data: opA, borderWidth:2, tension:.25, yAxisID:"y2"},
+      ...(showFc? [
+        {label:"HC (Forecast)", data: hcSeries, borderWidth:2, borderDash:[6,6], tension:.25, yAxisID:"y"},
+        {label:"Opex (Forecast)", data: opSeries, borderWidth:2, borderDash:[6,6], tension:.25, yAxisID:"y2"}
+      ]:[])
+    ]},
+    options:{
+      plugins:{legend:{labels:{color:"#cfd6f4"}}},
+      scales:{
+        y:{ticks:{color:"#9fb0ff"}, grid:{color:'rgba(255,255,255,.06)'}, title:{display:true,text:"HC",color:"#9fb0ff"}},
+        y2:{position:'right', ticks:{color:"#9fb0ff"}, grid:{display:false}, title:{display:true,text:"Opex ($)",color:"#9fb0ff"}},
+        x:{ticks:{color:"#9fb0ff"}}
+      },
+      maintainAspectRatio:true
+    }
+  });
+}
+
+
+function makeRunrate(){
+  chartRun?.destroy();
+  const hcActual = series.hcA[ytdIdx];
+  const hcGoal = base.hcPlanFY;
+  const opexActualYTD = ytdOpex;
+  const opexGoalYTD = Math.round(fyGoal * (ytdMonths/12));
+
+  chartRun = new Chart(document.getElementById("chartRunrate"), {
+    type:"bar",
+    data:{
+      labels:["HC","Opex"],
+      datasets:[
+        {label:"HC — Actual", data:[hcActual, null], yAxisID:"y"},
+        {label:"HC — Target", data:[hcGoal,  null], yAxisID:"y"},
+        {label:"Opex — Actual", data:[null, opexActualYTD], yAxisID:"y2"},
+        {label:"Opex — Target", data:[null, opexGoalYTD], yAxisID:"y2"}
+      ]
+    },
+    options:{
+      plugins:{legend:{labels:{color:"#cfd6f4"}}},
+      scales:{
+        y:{
+          min:0,
+          max:500,
+          ticks:{color:"#9fb0ff", stepSize:100},
+          grid:{color:'rgba(255,255,255,.06)'},
+          title:{display:true,text:"HC",color:"#9fb0ff"}
+        },
+        y2:{
+          position:'right',
+          ticks:{color:"#9fb0ff"},
+          grid:{display:false},
+          title:{display:true,text:"$ (Opex)",color:"#9fb0ff"}
+        },
+        x:{ticks:{color:"#9fb0ff"}}
+      }
+    }
+  });
+
+  const hcDelta = hcActual - hcGoal;
+  const hcText = `${hcActual}/${hcGoal}  Δ ${hcDelta>=0?'+':''}${hcDelta}`;
+  const opexRR = (opexActualYTD/opexGoalYTD)*100;
+  const opexDelta = opexActualYTD - opexGoalYTD;
+  const opexText = `${pctPlain(opexRR)}  Δ $ ${fmt(opexDelta)}`;
+  document.getElementById("hcVR").textContent = hcText;
+  document.getElementById("opexVR").textContent = opexText;
+}
+// HC trend by sub‑team (lines) + distribution pie
+function makeHCTrend(view="M"){
+  chartHCTrend?.destroy(); chartHCPie?.destroy();
+  const labels = view==="M"?months.slice(0, ytdIdx+1):months.slice(0, ytdIdx+1).flatMap(m=>[m+"-W1",m+"-W2",m+"-W3",m+"-W4"]);
+  function up(arr){ return arr.flatMap(v=>[v, v*1.005, v*0.997, v*1.006].map(x=>Math.round(x))); }
+  const baseArr = series.hcA.slice(0, ytdIdx+1);
+  const totalAct = base.teams.reduce((s,t)=>s+t.hcAct,0);
+  const datasets = base.teams
+    .filter(t => currentFilters.team==="ALL" || t.team===currentFilters.team)
+    .filter(t => currentFilters.sub==="ALL" || t.sub===currentFilters.sub)
+    .map(t=>{
+      const share = t.hcAct / totalAct;
+      const vals = (view==="M"?baseArr:up(baseArr)).map(v=>Math.round(v*share));
+      return {label:t.sub, data: smooth(vals), borderWidth:2, tension:.25};
+    });
+
+  chartHCTrend = new Chart(document.getElementById("chartHCTrend"),{
+    type:"line", data:{labels, datasets},
+    options:{plugins:{legend:{labels:{color:"#cfd6f4"}}}, scales:{y:{ticks:{color:"#9fb0ff"}}, x:{ticks:{color:"#9fb0ff"}}}}
+  });
+
+  // Distribution pie (by current HC actual)
+  const subs = base.teams
+    .filter(t => currentFilters.team==="ALL" || t.team===currentFilters.team)
+    .map(t=>t.sub);
+  const vals = base.teams
+    .filter(t => currentFilters.team==="ALL" || t.team===currentFilters.team)
+    .map(t=>t.hcAct);
+  chartHCPie = new Chart(document.getElementById("chartHCPie"),{
+    type:"pie", data:{labels:subs, datasets:[{data:vals}]},
+    options:{plugins:{legend:{labels:{color:"#cfd6f4"}}}}
+  });
+}
+
+function fillHCTable(){
+  const tb = document.querySelector("#hcTable tbody"); tb.innerHTML="";
+  base.teams
+    .filter(r => (currentFilters.team==="ALL"||r.team===currentFilters.team) && (currentFilters.sub==="ALL"||r.sub===currentFilters.sub))
+    .forEach(r=>{
+      const d = r.hcAct - r.hcPlan; const st = d>=0?"ok":(d>-5?"warn":"bad");
+      tb.insertAdjacentHTML("beforeend",
+        `<tr><td>${r.team}</td><td>${r.sub}</td><td>${r.hcPlan}</td><td>${r.hcAct}</td><td>${d>=0?'+':''}${d}</td><td><span class="status ${st}">${st.toUpperCase()}</span></td></tr>`);
+    });
+}
+
+function fillOpTable(){
+  const tb = document.querySelector("#opTable tbody"); tb.innerHTML="";
+  base.teams
+    .filter(r => (currentFilters.team==="ALL"||r.team===currentFilters.team) && (currentFilters.sub==="ALL"||r.sub===currentFilters.sub))
+    .forEach(r=>{
+      const d = r.opAct - r.opPlan; const st = d<=0?"ok":(d/fyGoal<0.01?"warn":"bad");
+      tb.insertAdjacentHTML("beforeend",
+        `<tr><td>${r.team}</td><td>${r.sub}</td><td>$ ${fmt(r.opPlan)}</td><td>$ ${fmt(r.opAct)}</td><td>${d>=0?'+':''}${fmt(d)}</td><td><span class="status ${st}">${st.toUpperCase()}</span></td></tr>`);
+    });
+}
+
+// Opex category CTC + TE table
+function makeOpexCategory(){
+  chartOpexCat?.destroy();
+  const cats = Object.keys(base.opexSplitPct);
+  const actualTotalYTD = ytdOpex;
+  const targetTotalYTD = Math.round(fyGoal * (ytdMonths/12));
+
+  const actualVals = cats.map(k => Math.round(actualTotalYTD * base.opexSplitPct[k]));
+  const targetVals = cats.map(k => Math.round(targetTotalYTD * base.opexSplitPct[k]));
+  const varAbs = actualVals.map((v,i) => v - targetVals[i]);
+  const denom = targetTotalYTD === 0 ? 1 : targetTotalYTD;
+  const ctcPct = varAbs.map(v => (v / denom) * 100);
+
+  const idx = ctcPct.map((v,i)=>i).sort((a,b)=> Math.abs(ctcPct[b]) - Math.abs(ctcPct[a]));
+  const catsS = idx.map(i=>cats[i]);
+  const ctcS  = idx.map(i=>ctcPct[i]);
+  const varS  = idx.map(i=>varAbs[i]);
+
+  chartOpexCat = new Chart(document.getElementById("chartOpexCat"), {
+    type:"bar",
+    data:{labels:catsS, datasets:[{label:"CTC vs Target (YTD, % of total target)", data:ctcS, borderRadius:8}]},
+    options:{
+      indexAxis:'y',
+      plugins:{
+        legend:{labels:{color:"#cfd6f4"}},
+        tooltip:{callbacks:{label:(ctx)=>{ const i = ctx.dataIndex; return `CTC ${ctcS[i].toFixed(1)}% (Δ$ ${fmt(varS[i])})`; }}}
+      },
+      scales:{
+        x:{ticks:{color:"#9fb0ff", callback:(val)=>`${val}%`}, grid:{color:'rgba(255,255,255,.06)'}},
+        y:{ticks:{color:"#9fb0ff"}}
+      }
+    }
+  });
+
+  fillTETable();
+}
+
+// ===== TE focus table with its own filters & email =====
+const teTypes = ["High Value","Team Activity","Late Submission","Air","Local Transportation","Meal"];
+function synthesizeTEItems(){
+  // Create ~30 rows by combining teams x types with pseudo-randoms
+  const rows = [];
+  for(const t of base.teams){
+    for(const tp of teTypes){
+      const ytd = Math.round(10000 + Math.random()*40000);
+      const yoy = clamp((Math.random()-.4)*120, -20, 95); // -20% ~ 95%
+      const target = Math.round(ytd * (1.1 + Math.random()*0.2));
+      const left = target - ytd;
+      const status = left >= target*0.35 ? "ok" : (left >= target*0.15 ? "warn" : "bad");
+      rows.push({team:t.team, sub:t.sub, type:tp, ytd, yoy, target, left, status});
+    }
+  }
+  return rows;
+}
+const teItems = synthesizeTEItems();
+
+const teFilters = {team:"ALL", sub:"ALL", type:"ALL"};
+
+function fillTETable(){
+  const tb = document.querySelector("#teTable tbody"); tb.innerHTML = "";
+  teItems
+    .filter(r => (teFilters.team==="ALL"||r.team===teFilters.team) && (teFilters.sub==="ALL"||r.sub===teFilters.sub) && (teFilters.type==="ALL"||r.type===teFilters.type))
+    .forEach(r=>{
+      const icon = r.status==="ok"?"ok":(r.status==="warn"?"warn":"bad");
+      tb.insertAdjacentHTML("beforeend",
+        `<tr>
+          <td>${r.team}</td><td>${r.sub}</td><td>${r.type}</td>
+          <td>$ ${fmt(r.ytd)}</td><td>${pctSigned(r.yoy)}</td><td>$ ${fmt(r.target)}</td>
+          <td>$ ${fmt(r.left)}</td>
+          <td><span class="status ${icon}">${r.status.toUpperCase()}</span></td>
+          <td><button class="btn secondary" onclick='openEmailPreview(${JSON.stringify(JSON.stringify(r))})'>Email</button></td>
+        </tr>`);
+    });
+}
+
+function openEmailPreview(rowJSON){
+  const r = JSON.parse(rowJSON);
+  const subject = `T&E Summary Update: ${r.team} / ${r.sub} — ${r.type}`;
+  const statusLine = r.status==="bad" ? "⚠️ OVER‑RISK" : r.status==="warn" ? "🟠 WATCH" : "✅ On Track";
+  const body = `Dear ${r.team} Leadership,
+  
+📊 PERFORMANCE SUMMARY — ${r.sub} / ${r.type}
+• YTD 2025: $${fmt(r.ytd)}
+• YoY: ${pctSigned(r.yoy)}
+• FY Target: $${fmt(r.target)}
+• Budget Remaining: $${fmt(r.left)}
+
+${statusLine}: Current trajectory suggests ${r.status==="bad"?"end‑year overspend risk. Please slow non‑essential travel and consider virtual alternatives.":r.status==="warn"?"tight finish vs target; please monitor monthly and prioritize high‑ROI travel.":"finish well within target."}
+
+Next Steps
+• Keep monitoring monthly trends; plan Q4 activities within remaining envelope.
+• Reach out if you want a drill‑down by traveler/vendor/route.
+
+Best regards,
+WW GS Finance Team`;
+  const modal = document.getElementById("emailModal");
+  document.getElementById("emailContent").textContent = `Subject: ${subject}\n\n${body}`;
+  modal.style.display = "flex";
+}
+document.getElementById("emailClose").onclick = ()=> document.getElementById("emailModal").style.display = "none";
+document.getElementById("emailCopy").onclick = async ()=>{
+  const txt = document.getElementById("emailContent").textContent;
+  try{ await navigator.clipboard.writeText(txt); alert("Copied to clipboard"); }catch(e){ alert("Copy failed"); }
+};
+
+// ===== Filters state & wiring for HC/Opex =====
+const currentFilters = { team:"ALL", sub:"ALL", view:"M" };
+
+function initFilters(){
+  const teamSel = document.getElementById("teamSel");
+  const subSel = document.getElementById("subteamSel");
+  teamSel.innerHTML = `<option value="ALL">ALL</option>` + [...new Set(base.teams.map(t=>t.team))].map(t=>`<option value="${t}">${t}</option>`).join("");
+  subSel.innerHTML = `<option value="ALL">ALL</option>` + base.teams.map(t=>t.sub).map(s=>`<option value="${s}">${s}</option>`).join("");
+
+  document.getElementById("anomTeam").innerHTML = `<option value="ALL">ALL</option>` + [...new Set(base.teams.map(t=>t.team))].map(t=>`<option value="${t}">${t}</option>`).join("");
+
+  teamSel.addEventListener("change", ()=>{
+    currentFilters.team = teamSel.value;
+    fillHCTable(); fillOpTable(); makeHCTrend(currentFilters.view);
+  });
+  subSel.addEventListener("change", ()=>{
+    currentFilters.sub = subSel.value;
+    fillHCTable(); fillOpTable(); makeHCTrend(currentFilters.view);
+  });
+  document.getElementById("viewSel").addEventListener("change", (e)=>{
+    currentFilters.view = e.target.value;
+    makeHCTrend(currentFilters.view);
+  });
+}
+
+// ===== TE filters wiring =====
+function initTEFilters(){
+  const teamSel = document.getElementById("teTeamSel");
+  const subSel = document.getElementById("teSubteamSel");
+  const expSel = document.getElementById("teExpSel");
+  teamSel.innerHTML = `<option value="ALL">ALL</option>` + [...new Set(base.teams.map(t=>t.team))].map(t=>`<option value="${t}">${t}</option>`).join("");
+  subSel.innerHTML = `<option value="ALL">ALL</option>` + base.teams.map(t=>t.sub).map(s=>`<option value="${s}">${s}</option>`).join("");
+
+  teamSel.addEventListener("change", ()=>{ teFilters.team = teamSel.value; fillTETable(); });
+  subSel.addEventListener("change", ()=>{ teFilters.sub = subSel.value; fillTETable(); });
+  expSel.addEventListener("change", ()=>{ teFilters.type = expSel.value; fillTETable(); });
+}
+
+// ===== Anomalies =====
+function fillAnomalies(type="OPEX", freq="M"){
+  const tb = document.querySelector("#anomTable tbody"); tb.innerHTML="";
+  const arrBase = (type==="HC") ? series.hcA.slice(0, ytdIdx+1) : (type==="TE") ? base.teMonthly.slice(0, ytdIdx+1) : series.opA.slice(0, ytdIdx+1);
+  const vals = (freq==="M") ? arrBase : arrBase.flatMap(v=>[v, v*1.005, v*0.997, v*1.006].map(x=>Math.round(x)));
+  const mean = vals.reduce((a,b)=>a+b,0)/vals.length;
+  const std = Math.sqrt(vals.map(x=>(x-mean)**2).reduce((a,b)=>a+b,0)/vals.length);
+  let alertCount = 0;
+  vals.forEach((v,i)=>{
+    const flag = v > mean + 1.2*std;
+    if(flag) alertCount++;
+    const st = flag?"bad":"ok";
+    const delta = (v/mean-1)*100;
+    const label = (freq==="M") ? months[i] : `W${i+1}`;
+    tb.insertAdjacentHTML("beforeend",
+      `<tr><td>${label}</td><td>${type}</td><td>${(type==="HC")?v:('$ '+fmt(v))}</td><td>μ + 1.2σ</td><td>${pctSigned(delta)}</td><td><span class="status ${st}">${flag?"ANOMALY":"OK"}</span></td></tr>`);
+  });
+  document.getElementById("aiAnom").textContent = alertCount + " Alerts";
+}
+
+// ===== Scenario Engine (absolute hires) =====
+function forecastWithParams({hiresPerMonth, attrition, cphDelta}){
+  const labels = months.slice(ytdIdx+1).concat(nextYearMonths);
+  let hc = series.hcA[ytdIdx];
+  const outHC=[], outOp=[];
+  for(let i=0;i<labels.length;i++){
+    const hires = Math.max(0, Number(hiresPerMonth||0));
+    const attr = hc * (Number(attrition)/100);
+    hc = Math.max(0, hc + hires - attr);
+    outHC.push(Math.round(hc));
+    const cph = base.cph * (1 + Number(cphDelta)/100);
+    const other = base.otherOpexMonthly[i%12]||0;
+    outOp.push(Math.round(hc*cph + other));
+  }
+  return {labels, hc: outHC, opex: outOp};
+}
+
+function refreshScenario(fc){
+  chartSCHC?.destroy(); chartSCOpex?.destroy();
+  chartSCHC = new Chart(document.getElementById("chartSCHC"), {type:"line",
+    data:{labels:fc.labels, datasets:[{label:"HC (Scenario)", data:smooth(fc.hc), borderWidth:2, tension:.25}]},
+    options:{plugins:{legend:{labels:{color:"#cfd6f4"}}}, scales:{y:{ticks:{color:"#9fb0ff"}}, x:{ticks:{color:"#9fb0ff"}}}}});
+  chartSCOpex = new Chart(document.getElementById("chartSCOpex"), {type:"line",
+    data:{labels:fc.labels, datasets:[{label:"Opex (Scenario)", data:smooth(fc.opex), borderWidth:2, tension:.25}]},
+    options:{plugins:{legend:{labels:{color:"#cfd6f4"}}}, scales:{y:{ticks:{color:"#9fb0ff"}}, x:{ticks:{color:"#9fb0ff"}}}}});
+}
+
+function calcScenarioKPIs(fc){
+  const spentOpex = ytdOpex;
+  const spentTE = ytdTE;
+  const monthsRemainFY = 12 - ytdMonths;
+  const fcOpexThisFY = fc.opex.slice(0, monthsRemainFY).reduce((a,b)=>a+b,0);
+  const runRateOpex = ((spentOpex + fcOpexThisFY)/fyGoal)*100;
+  const runRateTE = (spentTE/fyTEgoal)*100;
+  document.getElementById("kpiRunRateOpex").textContent = pctPlain(runRateOpex);
+  document.getElementById("kpiRunRateTE").textContent = pctPlain(runRateTE);
+
+  const avgCph = base.cph * (1 + Number(document.getElementById("cphDelta").value||0)/100);
+  const remainingBudget = Math.max(0, fyGoal - spentOpex);
+  const headroom = Math.floor((remainingBudget - fcOpexThisFY)/avgCph);
+  const allowed = Math.max(0, headroom);
+  document.getElementById("kpiAllowed").textContent = allowed.toString();
+}
+
+// ===== Ask Proactix (travel planning) =====
+function getTeamTEBudget(team){
+  const rows = teItems.filter(r => r.team === team);
+  const ytd = rows.reduce((s,r)=>s+r.ytd,0);
+  const target = rows.reduce((s,r)=>s+r.target,0);
+  return {ytd, target, left: Math.max(0, target - ytd)};
+}
+
+function initQABlock(){
+  const sel = document.getElementById("qaTeamSel");
+  sel.innerHTML = `<option value="ALL">ALL</option>` + [...new Set(base.teams.map(t=>t.team))].map(t=>`<option value="${t}">${t}</option>`).join("");
+}
+
+function answerTravel(){
+  const q = document.getElementById("qaInput").value.trim();
+  const team = document.getElementById("qaTeamSel").value;
+  const avg = DEFAULT_AVG_TRIP;
+  const summit = DEFAULT_SUMMIT_RESERVE;
+  let remaining, goal, ytd;
+  if(team === "ALL"){
+    remaining = Math.max(0, fyTEgoal - ytdTE);
+    goal = fyTEgoal; ytd = ytdTE;
+  }else{
+    const t = getTeamTEBudget(team);
+    remaining = t.left; goal = t.target; ytd = t.ytd;
+  }
+
+  const afterSummit = Math.max(0, remaining - summit);
+  const peak = Math.round(afterSummit * 0.6);
+  const tripsTotal = Math.floor(afterSummit / avg);
+  const tripsPeak = Math.max(0, Math.floor(peak / avg));
+  const tripsOther = Math.max(0, tripsTotal - tripsPeak);
+
+  const ans = `Q: ${q || "How many trips can our team make before year end? How much should we reserve for the Summit?"}
+
+Assumptions
+• FY T&E goal ≈ $${fmt(goal)}; YTD spent ≈ $${fmt(ytd)} → Remaining ≈ $${fmt(remaining)}
+• Reserve for Dec Summit: $${fmt(summit)} → Usable for trips ≈ $${fmt(afterSummit)}
+• Avg cost/trip (based on historical data): $${fmt(avg)}; Sep–Nov treated as peak (60% of remaining)
+
+Recommendation for ${team}
+• Estimated trips before YE: ${tripsTotal} (≈ ${tripsPeak} in Sep–Nov, ≈ ${tripsOther} in other months)
+• Summit budget reserved: $${fmt(summit)}. If Summit scope expands, first trim lower‑ROI travel in Oct–Nov
+• Tip: prioritize customer‑facing/ROI>3x trips; default internal meetings to virtual`;
+  document.getElementById("qaAnswer").value = ans;
+}
+document.getElementById("qaAsk").addEventListener("click", answerTravel);
+// Copy answer
+try{document.getElementById('qaCopy').addEventListener('click', ()=>{ navigator.clipboard.writeText(document.getElementById('qaAnswer').value).then(()=>alert('Copied')); });}catch(e){}
+
+// ===== AI Forecast cards (toy numbers) =====
+function fillAICards(){
+  const q4 = Math.round(series.opA.slice(9,12).reduce((a,b)=>a+b,0) * 1.15); // +15%
+  document.getElementById("aiQ4").textContent = "$ " + fmt(q4);
+  document.getElementById("aiQ4Delta").textContent = "↑ 15% vs Q3 | Confidence: 87%";
+  document.getElementById("aiRiskTeams").textContent = "3 Teams";
+  document.getElementById("aiSavings").textContent = "$ " + fmt(450000);
+  // aiAnom is filled by fillAnomalies on boot
+}
+
+// ===== UI wiring =====
+document.getElementById("showForecast").addEventListener("change", e=> makeYTD(document.getElementById("freqSel").value, e.target.checked));
+document.getElementById("freqSel").addEventListener("change", e=> makeYTD(e.target.value, document.getElementById("showForecast").checked));
+document.getElementById("anomType").addEventListener("change", e=> fillAnomalies(e.target.value, document.getElementById("anomFreq").value));
+document.getElementById("anomFreq").addEventListener("change", e=> fillAnomalies(document.getElementById("anomType").value, e.target.value));
+document.getElementById("anomTeam").addEventListener("change", ()=> fillAnomalies(document.getElementById("anomType").value, document.getElementById("anomFreq").value));
+
+document.getElementById("attrition").addEventListener("input", e=> document.getElementById("attrVal").textContent = e.target.value);
+document.getElementById("cphDelta").addEventListener("input", e=> document.getElementById("cphVal").textContent = e.target.value);
+
+// Export current visible tab to PNG
+// Export whole page to PNG (offline-friendly with fallback)
+document.getElementById("btnExport").addEventListener("click", async ()=>{
+  try{
+    const node = document.body; // FULL PAGE
+
+    async function exportWithHtml2Canvas(n){
+      const canvas = await html2canvas(n, {backgroundColor: null, scale: 2, useCORS: true});
+      const a = document.createElement('a');
+      a.download = 'Proactix_Dashboard.png';
+      a.href = canvas.toDataURL('image/png');
+      a.click();
+    }
+
+    async function exportWithForeignObject(n){
+      const docEl = document.documentElement;
+      const rect = docEl.getBoundingClientRect();
+      const w = Math.ceil(Math.max(docEl.scrollWidth, document.body.scrollWidth, rect.width));
+      const h = Math.ceil(Math.max(docEl.scrollHeight, document.body.scrollHeight, rect.height));
+      const css = Array.from(document.querySelectorAll('style')).map(s=>s.innerHTML).join('\n');
+      const wrapper = document.createElement('div');
+      wrapper.setAttribute('xmlns','http://www.w3.org/1999/xhtml');
+      // inject CSS
+      const styleEl = document.createElement('style'); styleEl.innerHTML = css; wrapper.appendChild(styleEl);
+      // clone body
+      const clone = document.body.cloneNode(true);
+      wrapper.appendChild(clone);
+      const serializer = new XMLSerializer();
+      const xhtml = serializer.serializeToString(wrapper);
+      const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${h}"><foreignObject width="100%" height="100%">${xhtml}</foreignObject></svg>`;
+      const img = new Image();
+      const url = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg);
+      await new Promise((res, rej)=>{ img.onload = ()=>res(); img.onerror = rej; img.src = url; });
+      const c = document.createElement('canvas'); c.width = w*2; c.height = h*2;
+      const ctx = c.getContext('2d'); ctx.scale(2,2);
+      const bg = getComputedStyle(document.body).backgroundColor || '#0b1220';
+      ctx.fillStyle = bg; ctx.fillRect(0,0,w,h);
+      ctx.drawImage(img, 0, 0);
+      const a = document.createElement('a'); a.download = 'Proactix_Dashboard.png'; a.href = c.toDataURL('image/png'); a.click();
+    }
+
+    if (typeof window.html2canvas === 'function'){
+      await exportWithHtml2Canvas(node);
+    } else {
+      await exportWithForeignObject(node);
+    }
+  }catch(err){ alert("Export failed: " + err); }
+});
+// Tabs
+const tabBtns = document.querySelectorAll("#tabs .tab[data-tab]");
+const panels = document.querySelectorAll(".tab-panel");
+tabBtns.forEach(btn=>btn.addEventListener("click", ()=>{
+  tabBtns.forEach(b=>b.classList.remove("active")); btn.classList.add("active");
+  panels.forEach(p=>p.classList.add("hide"));
+  document.getElementById(btn.dataset.tab).classList.remove("hide");
+}));
+
+// Boot
+
+function bootNoCharts(){
+  // Populate everything that doesn't need Chart.js or html2canvas
+  fillOverview();
+  initFilters(); fillHCTable(); fillOpTable();
+  initTEFilters(); fillTETable();
+  fillAnomalies("OPEX","M");
+  initQABlock(); fillAICards();
+  // Disable export button until html2canvas loads
+  const btn = document.getElementById("btnExport");
+  btn.disabled = false; btn.textContent = "Export PNG";
+}
+function bootCharts(){
+  // Draw all charts; enable export if html2canvas exists
+  try{
+    makeYTD("M", true); makeRunrate();
+    makeHCTrend("M"); makeOpexCategory();
+    const fc = forecastWithParams({hiresPerMonth:0,attrition:1,cphDelta:0}); refreshScenario(fc); calcScenarioKPIs(fc);
+    // hide placeholders
+    ["phYTD","phRun","phHCTrend","phHCPie","phCTC","phSCHC","phSCOpex"].forEach(id => { const el = document.getElementById(id); if(el) el.style.display="none"; });
+  }catch(e){ console.error(e); }
+  const btn = document.getElementById("btnExport");
+  if (typeof window.html2canvas === "function"){
+    btn.disabled = false; btn.textContent = "Export PNG";
+  }else{
+    btn.disabled = false; btn.textContent = "Export PNG";
+  }
+}
+function boot(){
+  bootNoCharts();
+
+  fillOverview();
+  makeYTD("M", true); makeRunrate();
+  initFilters(); makeHCTrend("M"); fillHCTable(); fillOpTable();
+  initTEFilters(); makeOpexCategory(); // This will also fillTETable
+  fillAnomalies("OPEX","M");
+  const fc = forecastWithParams({hiresPerMonth:0,attrition:1,cphDelta:0}); refreshScenario(fc); calcScenarioKPIs(fc);
+  initQABlock(); fillAICards();
+}
+// Enable/disable Export button based on html2canvas availability after boot
+;(function(){
+  const btn = document.getElementById("btnExport");
+  if (typeof window.html2canvas === "function"){
+    btn.disabled = false; btn.textContent = "Export PNG";
+  } else {
+    btn.disabled = false; btn.textContent = "Export PNG";
+  }
+})();
+
+// ---- Lazy loader with multiple CDNs ----
+function __loadWithFallback(urls, onReady, testFn){
+  let i = 0;
+  function tryNext(){
+    if (testFn()) { onReady(); return; }
+    if (i >= urls.length) { document.getElementById('cdnWarning').style.display = 'block'; ['phYTD','phRun','phHCTrend','phHCPie','phCTC','phSCHC','phSCOpex'].forEach(id=>{const el=document.getElementById(id); if(el) el.style.display='block';}); return; }
+    const s = document.createElement('script');
+    s.src = urls[i++];
+    s.async = true;
+    s.onload = ()=> { setTimeout(()=> testFn() ? onReady() : tryNext(), 50); };
+    s.onerror = tryNext;
+    document.head.appendChild(s);
+  }
+  tryNext();
+}
+
+function lazyBoot(){
+  __loadWithFallback(
+    [
+      "https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js",
+      "https://unpkg.com/chart.js@4.4.1/dist/chart.umd.js",
+      "https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"
+    ],
+    // When Chart is ready, also ensure html2canvas is ready, then boot().
+    ()=>{
+      __loadWithFallback(
+        [
+          "https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js",
+          "https://unpkg.com/html2canvas@1.4.1/dist/html2canvas.min.js",
+          "https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"
+        ],
+        ()=>{ try{ boot(); }catch(e){ console.error(e); document.getElementById('cdnWarning').style.display = 'block'; } },
+        ()=> typeof window.html2canvas === 'function'
+      );
+    },
+    ()=> typeof window.Chart === 'function' || (window.Chart && typeof window.Chart === 'object')
+  );
+}
+
+
+window.addEventListener('error', function(e){
+  var w = document.getElementById('cdnWarning');
+  if(!w) return;
+  w.style.display = 'block';
+  w.querySelector('.muted').textContent = 'Error: ' + (e && e.message ? e.message : e);
+});
+window.addEventListener('load', ()=>{
+  // boot basic UI immediately
+  try{ bootNoCharts(); }catch(e){ console.error(e); }
+  // then attempt to load libs and draw charts
+  lazyBoot();
+});
+
+</script>
+
+</body>
+</html>
